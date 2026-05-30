@@ -9,11 +9,20 @@ app.use(cors({
     credentials: true
 }))
 
-app.use(express.json({limit: "10kb"}))
-app.use(express.urlencoded({extended: true, limit :"10kb"}))
+app.use(express.json({limit: "10mb"}))
+app.use(express.urlencoded({extended: true, limit :"10mb"}))
 app.use(express.static("public"))
 
 app.use(cookieParser())
+
+// Express 5 leaves req.body as undefined when no body parser matches.
+// This ensures it's always at least an empty object.
+app.use((req, res, next) => {
+    if (req.body === undefined) {
+        req.body = {};
+    }
+    next();
+})
 
 
 // routes import

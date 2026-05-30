@@ -1,11 +1,14 @@
+
 import { User } from "../models/user.model.js";
 import { ApiError } from "../utils/ApiError.js";
 import {asyncHandler} from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { uploadOnCloudinary } from "../utils/cloudinary.js";
+
 const registerUser=asyncHandler( async(req, res) => {
    
    console.log("Controller hit hua");
-   const {fullName, email, username, password}= req.body
+   const {fullName, email, username, password} = req.body || {}
    console.log("email :", email);
 
 // if(fullName==""){
@@ -14,14 +17,14 @@ const registerUser=asyncHandler( async(req, res) => {
 
 if (
     [fullName, email, username, password].some((field) =>
-        field?.trim() === ""
+        !field || field?.trim() === ""
     )
 ) {
     // throw error
     throw new ApiError(400, "All fields are required")
 }
 
-const existedUser= User.findOne({
+const existedUser= await User.findOne({
    $or :[{username },{email}]
 })
    if(existedUser){
@@ -29,7 +32,8 @@ const existedUser= User.findOne({
    }
 
 
-   const avatarLocalPath = req.files?.avatar[0]?.path;
+   console.log("FILES:", req.files);
+   const avatarLocalPath = req.files?.avatar?.[0]?.path;
     //const coverImageLocalPath = req.files?.coverImage[0]?.path;
 
     let coverImageLocalPath;
