@@ -1,0 +1,7 @@
+// in which files we want to ignore the prettier file
+
+*.env
+.env
+/.vscode
+/node_modules
+./dist
